@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+TARGET_URL=""
+while [ -z "${TARGET_URL}" ]; do
+  printf "Entrez l'URL de base du site à tester (ex: https://www.example.com) : "
+  read -r TARGET_URL
+
+  if [ -z "${TARGET_URL}" ]; then
+    echo "L'URL de base ne peut pas être vide."
+  fi
+done
+
+SITEMAP_URL=""
+while [ -z "${SITEMAP_URL}" ]; do
+  printf "Entrez l'URL du sitemap (ex: https://www.example.com/sitemap.xml) : "
+  read -r SITEMAP_URL
+
+  if [ -z "${SITEMAP_URL}" ]; then
+    echo "L'URL du sitemap ne peut pas être vide."
+  fi
+done
+
+echo "Lancement de Locust sur ${TARGET_URL}"
+echo "Interface Web disponible sur http://localhost:8089/"
+
+docker run --rm -it \
+  --network host \
+  -v "${SCRIPT_DIR}:/mnt/locust" \
+  -w /mnt/locust \
+  -p 8089:8089 \
+  -e "LOCUST_BASE_URL=${TARGET_URL}" \
+  -e "LOCUST_SITEMAP_URL=${SITEMAP_URL}" \
+  locustio/locust \
+  -f locustfile.py \
+  --host "${TARGET_URL}"
+
